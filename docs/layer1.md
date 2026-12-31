@@ -3,7 +3,7 @@
 The user pastes a long URL in the front end and gets a short link back. Opening the short link redirects to the original URL.
 
 ## Stack
-- Front end: plain HTML
+- Front end: plain HTML, CSS and JavaScript, served by the back end
 - Back end: FastAPI
 - Database: SQLite
 - Runs locally only for now
