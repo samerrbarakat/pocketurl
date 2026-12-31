@@ -11,6 +11,13 @@ from app.links.url_rules import MAX_URL_LENGTH, InvalidUrlError, clean_url
         ("https://Example.com/About", "https://example.com/About"),
         ("https://example.com?a=1", "https://example.com/?a=1"),
         ("  https://example.com/  ", "https://example.com/"),
+        ("https://example.com:443/", "https://example.com/"),
+        ("http://example.com:80/", "http://example.com/"),
+        ("https://example.com:8443/", "https://example.com:8443/"),
+        ("https://example.com/é?q=ü#ñ", "https://example.com/%C3%A9?q=%C3%BC#%C3%B1"),
+        ("https://example.com/%C3%A9", "https://example.com/%C3%A9"),
+        ("https://Bücher.de/", "https://xn--bcher-kva.de/"),
+        ("https://[::1]:8000/", "https://[::1]:8000/"),
     ],
 )
 def test_url_is_cleaned(raw, expected):
@@ -41,6 +48,14 @@ def test_different_urls_stay_different(first, second):
         "https://",
         "https://exa mple.com",
         "https://example.com:abc",
+        "https://example.com/a\x00b",
+        "https://example.com/\ud800",
+        "https://example.com\\@evil.com/",
+        "https://google.com@evil.com/",
+        "https://.",
+        "https://a..b/",
+        "https://-example.com/",
+        "https://<script>/",
     ],
 )
 def test_invalid_url_is_rejected(raw):
@@ -58,3 +73,8 @@ def test_url_at_the_length_limit_is_accepted():
 def test_url_over_the_length_limit_is_rejected():
     with pytest.raises(InvalidUrlError):
         clean_url("https://example.com/" + "a" * MAX_URL_LENGTH)
+
+
+def test_length_is_checked_after_encoding():
+    with pytest.raises(InvalidUrlError):
+        clean_url("https://example.com/" + "é" * 1000)
